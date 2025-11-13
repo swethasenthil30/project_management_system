@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Management System</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #00bfa5, #004d61);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 90%;
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 25px 30px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      transition: 0.3s ease;
+    }
+
+    .container:hover {
+      transform: translateY(-3px);
+    }
+
+    h2 {
+      text-align: center;
+      color: #00695c;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-top: 10px;
+      color: #004d40;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      background-color: #f9fafb;
+      color: #333;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #009688;
+      box-shadow: 0 0 5px rgba(0, 150, 136, 0.3);
+    }
+
+    textarea {
+      resize: none;
+    }
+
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 15px;
+      transition: 0.3s ease;
+    }
+
+    .add-btn {
+      background: #009688;
+    }
+
+    .add-btn:hover {
+      background: #00796b;
+    }
+
+    .dashboard-btn {
+      background: #00695c;
+    }
+
+    .dashboard-btn:hover {
+      background: #004d40;
+    }
+
+    .summary {
+      background: #e0f2f1;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 20px;
+    }
+
+    .summary h3 {
+      color: #004d40;
+      margin-bottom: 10px;
+    }
+
+    .summary p {
+      margin: 5px 0;
+      color: #00695c;
+      font-weight: 500;
+    }
+
+    @media screen and (max-width: 480px) {
+      .container {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Project Management System</h2>
+
+    <label>Project Name:</label>
+    <input type="text" id="projectName" placeholder="Enter project name">
+
+    <label>Team / Assigned To:</label>
+    <input type="text" id="assignedTo" placeholder="Enter team or person">
+
+    <label>Deadline:</label>
+    <input type="date" id="deadline">
+
+    <label>Priority:</label>
+    <select id="priority">
+      <option value="Low">Low</option>
+      <option value="Medium">Medium</option>
+      <option value="High">High</option>
+    </select>
+
+    <label>Status:</label>
+    <select id="status">
+      <option value="Not Started">Not Started</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Completed">Completed</option>
+    </select>
+
+    <label>Description:</label>
+    <textarea id="description" rows="3" placeholder="Enter project details"></textarea>
+
+    <button class="add-btn" onclick="addProject()">Add Project Task</button>
+    <button class="dashboard-btn" onclick="viewDashboard()">View Task Dashboard</button>
+
+    <div class="summary">
+      <h3>Project Summary</h3>
+      <p>Total Tasks Added: <span id="totalTasks">0</span></p>
+      <p>Completed Tasks: <span id="completedTasks">0</span></p>
+    </div>
+  </div>
+
+  <script>
+    let projects = JSON.parse(localStorage.getItem("projects")) || [];
+
+    function addProject() {
+      const name = document.getElementById("projectName").value.trim();
+      const team = document.getElementById("assignedTo").value.trim();
+      const deadline = document.getElementById("deadline").value;
+      const priority = document.getElementById("priority").value;
+      const status = document.getElementById("status").value;
+      const description = document.getElementById("description").value.trim();
+
+      if (!name || !team || !deadline || !description) {
+        alert("⚠ Please fill all fields!");
+        return;
+      }
+
+      const project = { name, team, deadline, priority, status, description };
+      projects.push(project);
+      localStorage.setItem("projects", JSON.stringify(projects));
+
+      alert("✅ Project Task Added Successfully!");
+      updateSummary();
+      clearFields();
+    }
+
+    function updateSummary() {
+      document.getElementById("totalTasks").textContent = projects.length;
+      const completed = projects.filter(p => p.status === "Completed").length;
+      document.getElementById("completedTasks").textContent = completed;
+    }
+
+    function clearFields() {
+      document.getElementById("projectName").value = "";
+      document.getElementById("assignedTo").value = "";
+      document.getElementById("deadline").value = "";
+      document.getElementById("priority").value = "Low";
+      document.getElementById("status").value = "Not Started";
+      document.getElementById("description").value = "";
+    }
+
+    function viewDashboard() {
+      if (projects.length === 0) {
+        alert("No projects added yet!");
+        return;
+      }
+      let msg = "📋 Project Dashboard:\n\n";
+      projects.forEach((p, i) => {
+        msg += ${i + 1}. ${p.name} (${p.priority}) - ${p.status}\n;
+      });
+      alert(msg);
+    }
+
+    // Load summary on start
+    updateSummary();
+  </script>
+
+</body>
+</html>
